@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SoundCloud Local Clone</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background-color: #121212;
+      color: white;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 220px;
+      background: #1e1e1e;
+      padding: 20px;
+    }
+
+    .sidebar h2 {
+      color: #ff5500;
+      margin-bottom: 30px;
+    }
+
+    .sidebar ul {
+      list-style: none;
+    }
+
+    .sidebar li {
+      margin-bottom: 15px;
+      cursor: pointer;
+      color: #ccc;
+    }
+
+    .sidebar li:hover {
+      color: white;
+    }
+
+    /* Main */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .header {
+      background: #1a1a1a;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header input {
+      width: 40%;
+      padding: 8px;
+      border-radius: 20px;
+      border: none;
+      outline: none;
+      padding-left: 15px;
+    }
+
+    .profile {
+      background: #ff5500;
+      padding: 8px 15px;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+
+    /* Feed */
+    .feed {
+      padding: 20px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+      padding-bottom: 120px;
+    }
+
+    .track-card {
+      background: #1e1e1e;
+      padding: 15px;
+      border-radius: 10px;
+      transition: 0.3s;
+    }
+
+    .track-card:hover {
+      background: #2a2a2a;
+    }
+
+    .track-card img {
+      width: 100%;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .track-card h3 {
+      font-size: 16px;
+      margin-bottom: 5px;
+    }
+
+    .track-card p {
+      font-size: 14px;
+      color: #aaa;
+      margin-bottom: 10px;
+    }
+
+    .track-card button {
+      background: #ff5500;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 20px;
+      color: white;
+      cursor: pointer;
+      margin-right: 5px;
+    }
+
+    .like-btn.liked {
+      background: #e91e63;
+    }
+
+    /* Player */
+    .player {
+      position: fixed;
+      bottom: 0;
+      left: 220px;
+      right: 0;
+      background: #181818;
+      padding: 15px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .player-info {
+      flex: 1;
+    }
+
+    audio {
+      width: 300px;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        display: none;
+      }
+
+      .player {
+        left: 0;
+      }
+
+      .header input {
+        width: 60%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h2>MyCloud</h2>
+    <ul>
+      <li>Home</li>
+      <li>Explore</li>
+      <li>Library</li>
+      <li>Upload</li>
+    </ul>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+
+    <!-- Header -->
+    <div class="header">
+      <input type="text" id="search" placeholder="Search tracks..." onkeyup="searchTracks()">
+      <div class="profile">Profile</div>
+    </div>
+
+    <!-- Feed -->
+    <div class="feed" id="trackList">
+
+      <div class="track-card">
+        <img src="https://picsum.photos/300?1">
+        <h3>Chill Vibes</h3>
+        <p>DJ Relax</p>
+        <button onclick="playTrack('assets/audio/song1.mp3', 'Chill Vibes')">▶ Play</button>
+        <button class="like-btn" onclick="toggleLike(this)">❤️</button>
+      </div>
+
+      <div class="track-card">
+        <img src="https://picsum.photos/300?2">
+        <h3>Night Drive</h3>
+        <p>Wave Artist</p>
+        <button onclick="playTrack('assets/audio/song2.mp3', 'Night Drive')">▶ Play</button>
+        <button class="like-btn" onclick="toggleLike(this)">❤️</button>
+      </div>
+
+      <div class="track-card">
+        <img src="https://picsum.photos/300?3">
+        <h3>Deep Focus</h3>
+        <p>Mind Beats</p>
+        <button onclick="playTrack('assets/audio/song3.mp3', 'Deep Focus')">▶ Play</button>
+        <button class="like-btn" onclick="toggleLike(this)">❤️</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Player -->
+  <div class="player">
+    <div class="player-info" id="nowPlaying">
+      Nothing playing
+    </div>
+    <audio id="audioPlayer" controls></audio>
+  </div>
+
+  <script>
+    function playTrack(src, title) {
+      const player = document.getElementById("audioPlayer");
+      const nowPlaying = document.getElementById("nowPlaying");
+
+      player.src = src;
+      player.play();
+      nowPlaying.innerText = "Now Playing: " + title;
+    }
+
+    function toggleLike(btn) {
+      btn.classList.toggle("liked");
+    }
+
+    function searchTracks() {
+      let input = document.getElementById("search").value.toLowerCase();
+      let tracks = document.querySelectorAll(".track-card");
+
+      tracks.forEach(track => {
+        let text = track.innerText.toLowerCase();
+        track.style.display = text.includes(input) ? "block" : "none";
+      });
+    }
+  </script>
+
+</body>
+</html>
